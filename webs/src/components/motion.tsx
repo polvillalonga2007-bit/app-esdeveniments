@@ -5,10 +5,10 @@ import { photoUrl, srcSet } from "@/lib/photo";
 import { openStatus } from "@/lib/hours";
 import type { DayHours, Photo } from "@/lib/types";
 
-const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Escriu --p (0..1) a l'element segons quant s'ha recorregut de la secció. */
-function useScrollVar<T extends HTMLElement>(mode: "through" | "leave" = "through", onP?: (p: number) => void) {
+export function useScrollVar<T extends HTMLElement>(mode: "through" | "leave" = "through", onP?: (p: number) => void) {
   const ref = useRef<T>(null);
   useEffect(() => {
     const el = ref.current;
@@ -203,7 +203,7 @@ export function OpenNow({ hours, className = "" }: { hours: DayHours[]; classNam
 }
 
 /** Capçalera que s'enfosqueix quan baixes. */
-export function Header({ name, phone, light }: { name: string; phone: string; light?: boolean }) {
+export function Header({ name, phone, light, links, cta }: { name: string; phone: string; light?: boolean; links?: { href: string; label: string }[]; cta?: { href: string; label: string } }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 40);
@@ -216,9 +216,8 @@ export function Header({ name, phone, light }: { name: string; phone: string; li
       <div className="wrap topbar__inner">
         <a href="#inici" className="topbar__name display">{name}</a>
         <nav className="topbar__nav" aria-label="Seccions">
-          <a href="#serveis" className="link">Serveis</a>
-          <a href="#visita" className="link">Horari i adreça</a>
-          <a href={`tel:${phone.replace(/\s/g, "")}`} className="btn btn--small">Truca&apos;ns</a>
+          {(links ?? [{ href: "#serveis", label: "Serveis" }, { href: "#visita", label: "Horari i adreça" }]).map((l) => <a key={l.href} href={l.href} className="link">{l.label}</a>)}
+          {cta ? <a href={cta.href} className="btn btn--small">{cta.label}</a> : <a href={`tel:${phone.replace(/\s/g, "")}`} className="btn btn--small">Truca&apos;ns</a>}
         </nav>
       </div>
     </header>

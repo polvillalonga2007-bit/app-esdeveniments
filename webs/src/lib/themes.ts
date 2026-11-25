@@ -25,6 +25,12 @@ export const palettes: Record<Sector, Palette[]> = {
     P("Mercat", "#F1F0E8", "#E0E2D2", "#18201A", "#566158", "#2E5E3A"),
     P("Fosc", "#17130F", "#241E18", "#F3EADD", "#B5A794", "#E0A458", "#17130F", true),
   ],
+  rural: [
+    P("Pedra", "#F2EEE6", "#E5DED1", "#221F1A", "#6B6459", "#8A5A2B"),
+    P("Bosc", "#EDEFE6", "#DADFCF", "#19211A", "#55604F", "#3E5B3A"),
+    P("Terracota", "#F6EEE5", "#EBDCCB", "#2A1D16", "#735F50", "#B0532C"),
+    P("Nit", "#13120F", "#1F1D18", "#EFE9DC", "#A9A190", "#D6AA66", "#13120F", true),
+  ],
 };
 
 const T = (name: string, display: string, body: string, displayWeight: number, tracking = "-0.02em", displayCase?: "upper"): TypePair =>
@@ -48,6 +54,12 @@ export const typePairs: Record<Sector, TypePair[]> = {
     T("DM Serif + Inter", "--f-dmserif", "--f-inter", 400, "-0.015em"),
     T("Bricolage + Inter", "--f-bricolage", "--f-inter", 700, "-0.04em"),
     T("Syne + Manrope", "--f-syne", "--f-manrope", 700, "-0.03em", "upper"),
+  ],
+  rural: [
+    T("Fraunces + Inter", "--f-fraunces", "--f-inter", 300, "-0.035em"),
+    T("Instrument + Manrope", "--f-instrument", "--f-manrope", 400, "-0.015em"),
+    T("Newsreader + Inter", "--f-newsreader", "--f-inter", 400, "-0.03em"),
+    T("Playfair + Manrope", "--f-playfair", "--f-manrope", 400, "-0.025em"),
   ],
 };
 

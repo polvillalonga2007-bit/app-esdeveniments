@@ -1,6 +1,7 @@
 import type { Business, Variant } from "@/lib/types";
 import { themeStyle } from "@/lib/themes";
 import { groupedHours } from "@/lib/hours";
+import RuralSite from "./RuralSite";
 import { ContactForm, Header, HeroMedia, HorizontalGallery, Img, OpenNow, PinnedChapters, Reveals, WordHighlight } from "./motion";
 
 type HeroKind = "split" | "frame" | "overlay" | "editorial" | "mosaic";
@@ -8,14 +9,16 @@ const heroBySector: Record<Business["sector"], HeroKind[]> = {
   salut: ["split", "frame", "overlay"],
   bellesa: ["editorial", "mosaic", "overlay"],
   restauracio: ["overlay", "split", "frame"],
+  rural: ["overlay", "split", "frame"],
 };
 
-const tel = (p: string) => `tel:${p.replace(/\s/g, "")}`;
-const wa = (n: string, name: string) => `https://wa.me/${n}?text=${encodeURIComponent(`Hola ${name}, us escric des de la web.`)}`;
-const maps = (b: Business) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.name}, ${b.street}, ${b.town}`)}`;
+export const tel = (p: string) => `tel:${p.replace(/\s/g, "")}`;
+export const wa = (n: string, name: string) => `https://wa.me/${n}?text=${encodeURIComponent(`Hola ${name}, us escric des de la web.`)}`;
+export const maps = (b: Business) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${b.name}, ${b.street}, ${b.town}`)}`;
 
-const mainAction = (b: Business) =>
-  b.sector === "restauracio" ? { label: "Reserva taula", href: b.whatsapp ? wa(b.whatsapp, b.name) : tel(b.phone) }
+export const mainAction = (b: Business) =>
+  b.sector === "rural" ? { label: "Reserva", href: "#reserva" }
+  : b.sector === "restauracio" ? { label: "Reserva taula", href: b.whatsapp ? wa(b.whatsapp, b.name) : tel(b.phone) }
   : { label: "Demana hora", href: b.whatsapp ? wa(b.whatsapp, b.name) : tel(b.phone) };
 
 function Actions({ b }: { b: Business }) {
@@ -89,7 +92,7 @@ function Hero({ b, kind }: { b: Business; kind: HeroKind }) {
   );
 }
 
-function Notice({ b }: { b: Business }) {
+export function Notice({ b }: { b: Business }) {
   if (!b.notice) return null;
   return (
     <aside className="notice">
@@ -221,7 +224,7 @@ function Gallery({ b, from = 0 }: { b: Business; from?: number }) {
   );
 }
 
-function Marquee({ b }: { b: Business }) {
+export function Marquee({ b }: { b: Business }) {
   const words = b.menu?.length ? b.menu.flatMap((m) => m.items.map((i) => i.name.split(" ").slice(0, 3).join(" "))) : b.services.map((s) => s.name);
   const row = words.map((w, i) => <span key={i}>{w}<i aria-hidden>✦</i></span>);
   return (
@@ -259,7 +262,7 @@ function Stars({ n }: { n: number }) {
   return <span className="stars" aria-label={`${n} sobre 5`}>{[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ ["--f" as string]: `${Math.max(0, Math.min(1, n - i)) * 100}%` }} />)}</span>;
 }
 
-function Reviews({ b }: { b: Business }) {
+export function Reviews({ b }: { b: Business }) {
   const r = b.reviews;
   if (!r) return null;
   return (
@@ -289,7 +292,7 @@ function Reviews({ b }: { b: Business }) {
   );
 }
 
-function Offers({ b }: { b: Business }) {
+export function Offers({ b }: { b: Business }) {
   if (!b.offers?.length) return null;
   const a = mainAction(b);
   return (
@@ -297,7 +300,7 @@ function Offers({ b }: { b: Business }) {
       <div className="wrap">
         <div className="section__head rv">
           <p className="eyebrow">Ofertes</p>
-          <h2 className="display h2">{b.sector === "restauracio" ? "Per venir més sovint" : "Per començar amb bon peu"}</h2>
+          <h2 className="display h2">{b.sector === "restauracio" ? "Per venir més sovint" : b.sector === "rural" ? "Escapades amb una mica més de calma" : "Per començar amb bon peu"}</h2>
         </div>
         <ul className="offers__grid">
           {b.offers.map((o, i) => (
@@ -317,7 +320,7 @@ function Offers({ b }: { b: Business }) {
   );
 }
 
-function Faq({ b }: { b: Business }) {
+export function Faq({ b }: { b: Business }) {
   if (!b.faq?.length) return null;
   return (
     <section className="section faq">
@@ -393,7 +396,7 @@ function Visit({ b }: { b: Business }) {
   );
 }
 
-function Footer({ b, base }: { b: Business; base: string }) {
+export function Footer({ b, base }: { b: Business; base: string }) {
   return (
     <footer className="footer">
       <div className="wrap footer__inner">
@@ -402,13 +405,13 @@ function Footer({ b, base }: { b: Business; base: string }) {
           <a className="link" href={`${base}/avis-legal`}>Avís legal</a>
           <a className="link" href={`${base}/privacitat`}>Privacitat</a>
         </nav>
-        <p className="footer__small">Fotos: Unsplash · Web feta per <a className="link" href="https://voradigital.cat">Vora Digital</a></p>
+        <p className="footer__small">{b.stay ? <>Registre de Turisme de Catalunya: {b.stay.license} · </> : null}{b.credits ?? "Fotos: Unsplash"} · Web feta per <a className="link" href="https://voradigital.cat">Vora Digital</a></p>
       </div>
     </footer>
   );
 }
 
-function MobileBar({ b }: { b: Business }) {
+export function MobileBar({ b }: { b: Business }) {
   const a = mainAction(b);
   return (
     <nav className="mobilebar" aria-label="Accions ràpides">
@@ -421,6 +424,7 @@ function MobileBar({ b }: { b: Business }) {
 }
 
 export default function Site({ b, v, base }: { b: Business; v: Variant; base: string }) {
+  if (b.sector === "rural") return <RuralSite b={b} v={v} base={base} />;
   const kind = heroBySector[b.sector][v.layout];
   const swap = v.layout === 1;
   let body: React.ReactNode;

@@ -1,4 +1,4 @@
-export type Sector = "salut" | "bellesa" | "restauracio";
+export type Sector = "salut" | "bellesa" | "restauracio" | "rural";
 
 /** Franges d'obertura d'un dia, en hora local ("09:00"). Llista buida = tancat. */
 export type DayHours = { open: string; close: string }[];
@@ -8,6 +8,41 @@ export type Service = { name: string; description?: string; price?: string; dura
 export type MenuSection = { title: string; items: { name: string; description?: string; price: string }[] };
 
 export type Photo = { src: string; alt: string; credit?: string };
+
+/** Vídeo en dues mides: sd (mòbil, 720p) i hd (ordinador, 1080p). */
+export type VideoSet = { sd: string; hd: string; credit?: string };
+
+export type Room = {
+  name: string;
+  text: string;
+  guests: number;
+  beds: string;
+  size?: string;
+  /** Preu per nit, p. ex. "95 €" */
+  price: string;
+  features: string[];
+  photos: Photo[];
+};
+
+/** Dades pròpies d'un allotjament rural */
+export type Stay = {
+  rooms: Room[];
+  /** Llogar la casa sencera */
+  wholeHouse?: { guests: number; price: string; text: string };
+  checkin: string;
+  checkout: string;
+  minNights: number;
+  /** Número del Registre de Turisme de Catalunya */
+  license: string;
+  stats: { value: number; suffix?: string; label: string }[];
+  amenities: string[];
+  spaces: Photo[];
+  nearby: { name: string; distance: string; text: string; photo: Photo }[];
+  story: { title: string; text: string };
+  ambient: { title: string; text: string; word: string };
+  videos: { hero: VideoSet; ambient: VideoSet; pool?: VideoSet };
+  directions: string;
+};
 
 export type Variant = {
   /** Composició (portada i ordre de seccions): 0, 1 o 2 */
@@ -49,6 +84,9 @@ export type Business = {
   reviews?: { rating: number; count: number; items: { text: string; author: string; when?: string }[] };
   offers?: { title: string; text: string; price?: string; tag?: string }[];
   faq?: { q: string; a: string }[];
+  stay?: Stay;
+  /** Crèdit de fotos al peu (per defecte "Fotos: Unsplash") */
+  credits?: string;
   legal: { owner: string; nif: string; address: string };
   variant: Variant;
   demo: boolean;

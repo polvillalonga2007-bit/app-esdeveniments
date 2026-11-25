@@ -2,11 +2,12 @@ import { demos } from "@/lib/demos";
 import { palettes, typePairs } from "@/lib/themes";
 import { photoUrl } from "@/lib/photo";
 
-const sectorName = { salut: "Salut", bellesa: "Bellesa", restauracio: "Restauració" } as const;
+const sectorName = { salut: "Salut", bellesa: "Bellesa", restauracio: "Restauració", rural: "Casa rural" } as const;
 const layoutName = {
   salut: ["Partida", "Marc ample", "Foto sencera"],
   bellesa: ["Editorial", "Mosaic", "Foto sencera"],
   restauracio: ["Foto sencera", "Partida", "Marc ample"],
+  rural: ["Cinema", "Finestra", "Arc"],
 } as const;
 
 export default function Home() {
