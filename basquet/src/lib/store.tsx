@@ -103,10 +103,12 @@ export function useTeam() {
   return useMemo(() => {
     const players = byKind<Player>(items, "player").sort((a, b) => (Number(a.data.number) || 99) - (Number(b.data.number) || 99) || a.data.name.localeCompare(b.data.name));
     const reports = byKind<Report>(items, "report").sort((a, b) => b.data.date.localeCompare(a.data.date));
-    const matches = byKind<Match>(items, "match").sort((a, b) => b.data.date.localeCompare(a.data.date));
+    const allMatches = byKind<Match>(items, "match").sort((a, b) => b.data.date.localeCompare(a.data.date));
+    const matches = allMatches.filter((m) => !m.data.scoutOf);
+    const scouting = allMatches.filter((m) => m.data.scoutOf);
     const trainings = byKind<Training>(items, "training").sort((a, b) => b.data.date.localeCompare(a.data.date));
     const own = byKind<LibEntry>(items, "drill").map((i) => ({ ...i.data, id: i.id, own: true }));
     const library: LibEntry[] = [...own, ...LIBRARY];
-    return { players, reports, matches, trainings, library };
+    return { players, reports, matches, scouting, trainings, library };
   }, [items]);
 }

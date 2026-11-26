@@ -24,6 +24,10 @@ export default function Partits() {
           <Big label="Diferència" value={`${rec.pf - rec.pa > 0 ? "+" : ""}${rec.pf - rec.pa}`} />
         </div>
       )}
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <Link href="/importar" className="flex h-11 items-center justify-center rounded-2xl border border-line bg-white text-sm font-semibold">Importar resultats</Link>
+        <Link href="/rivals" className="flex h-11 items-center justify-center rounded-2xl border border-line bg-white text-sm font-semibold">Analitzar rivals</Link>
+      </div>
       <SectionTitle>Calendari i resultats</SectionTitle>
       {matches.length === 0 && <Empty>Afegeix el primer partit amb el resultat i les estadístiques de cada jugadora.</Empty>}
       <div className="flex flex-col gap-2">

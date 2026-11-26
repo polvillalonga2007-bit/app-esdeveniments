@@ -59,6 +59,8 @@ export type Match = {
   them?: number;
   stats: Record<string, StatLine>;
   notes?: string;
+  /** Si hi és, és un partit d'un rival (no nostre): "us" són els punts d'aquest rival i "rival" el seu contrari. */
+  scoutOf?: string;
 };
 
 export type Attendance = "present" | "absent" | "justificada" | "lesionada";
