@@ -78,7 +78,7 @@ export type Training = {
 
 // ----- Pissarra -----
 export type Token = { id: string; t: "o" | "x" | "c"; n?: string; x: number; y: number };
-export type ArrowType = "move" | "pass" | "dribble" | "screen" | "shot";
+export type ArrowType = "move" | "pass" | "dribble" | "screen" | "shot" | "handoff";
 export type Arrow = { type: ArrowType; x1: number; y1: number; x2: number; y2: number; pid?: string; to?: string };
 export type Step = { tokens: Token[]; ball?: string; arrows: Arrow[]; note?: string; hl?: string };
 export type Diagram = { steps: Step[] };

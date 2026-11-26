@@ -127,22 +127,24 @@ export function simulate(diagram: Diagram, kind: DefKind): DefResult {
     // efectes dels bloquejos d'aquest pas sobre els passos següents (la defensora triga a recuperar)
     for (const k of Object.keys(st.stuck)) if (--st.stuck[k].ttl <= 0) delete st.stuck[k];
     const atts = attackers(step);
-    for (const s of step.arrows.filter((a: Arrow) => a.type === "screen")) {
+    for (const s of step.arrows.filter((a: Arrow) => a.type === "screen" || a.type === "handoff")) {
       const screener = atts.find((t) => t.id === s.pid);
       if (!screener) continue;
-      const target = atts
-        .filter((t) => t.id !== s.pid)
-        .sort((a, b) => dist(a, { x: s.x2, y: s.y2 }) - dist(b, { x: s.x2, y: s.y2 }))[0];
+      const ho = s.type === "handoff";
+      const target = ho
+        ? atts.find((t) => t.id === s.to)
+        : atts.filter((t) => t.id !== s.pid).sort((a, b) => dist(a, { x: s.x2, y: s.y2 }) - dist(b, { x: s.x2, y: s.y2 }))[0];
       if (!target || dist(target, { x: s.x2, y: s.y2 }) > 26) continue;
+      const what = ho ? "mà a mà" : "bloqueig";
       const dT = defOf(target.id);
       const dS = defOf(screener.id);
       if (!dT || !dS) continue;
       if (kind === "home") {
         st.stuck[dT] = { x: s.x2 + (s.x2 - s.x1) * 0.15, y: s.y2 + (s.y2 - s.y1) * 0.15, ttl: 2 };
-        events.push(`Pas ${i + 1}: el bloqueig de ${name(screener.id, atts)} deixa enganxada la defensora de ${name(target.id, atts)}.`);
+        events.push(`Pas ${i + 1}: el ${what} de ${name(screener.id, atts)} deixa enganxada la defensora de ${name(target.id, atts)}.`);
       } else if (kind === "sota") {
         st.stuck[dT] = { x: s.x2 + (B.x - s.x2) * 0.45, y: s.y2 + (B.y - s.y2) * 0.45, ttl: 2 };
-        events.push(`Pas ${i + 1}: la defensora de ${name(target.id, atts)} passa per sota del bloqueig: ${name(target.id, atts)} té espai per tirar.`);
+        events.push(`Pas ${i + 1}: la defensora de ${name(target.id, atts)} passa per sota del ${what}: ${name(target.id, atts)} té espai per tirar.`);
       } else if (kind === "canvis") {
         st.assign[dT] = screener.id;
         st.assign[dS] = target.id;
@@ -150,7 +152,7 @@ export function simulate(diagram: Diagram, kind: DefKind): DefResult {
           (big(screener.n) && small(target.n)) || (small(screener.n) && big(target.n))
             ? ` Desajust: ${big(screener.n) ? name(screener.id, atts) : name(target.id, atts)} (alta) queda defensada per una jugadora petita, i al revés.`
             : "";
-        events.push(`Pas ${i + 1}: canvien al bloqueig de ${name(screener.id, atts)} sobre ${name(target.id, atts)}.${mis}`);
+        events.push(`Pas ${i + 1}: canvien al ${what} de ${name(screener.id, atts)} amb ${name(target.id, atts)}.${mis}`);
       }
     }
   });
@@ -182,6 +184,7 @@ function features(steps: Step[]) {
   let directScreen = false;
   let offScreen = false;
   let postEntry = false;
+  let handoff = false;
   let cuts = 0;
   let highPost = false;
   let baseline = false;
@@ -202,11 +205,12 @@ function features(steps: Step[]) {
         if (target && ball && target.id === ball.id) directScreen = true;
         else offScreen = true;
       }
+      if (ar.type === "handoff") handoff = true;
       if (ar.type === "pass" && dist({ x: ar.x2, y: ar.y2 }, B) < 32) postEntry = true;
       if (ar.type === "move" && ar.pid !== ball?.id && dist({ x: ar.x2, y: ar.y2 }, B) < 30) cuts++;
     }
   }
-  return { directScreen, offScreen, screens: directScreen || offScreen, postEntry, cuts, highPost, baseline, corner, minOutside: steps.length ? minOutside : 0 };
+  return { directScreen, offScreen, handoff, screens: directScreen || offScreen || handoff, postEntry, cuts, highPost, baseline, corner, minOutside: steps.length ? minOutside : 0 };
 }
 
 function advice(steps: Step[], kind: DefKind, events: string[]): Note[] {
@@ -217,6 +221,7 @@ function advice(steps: Step[], kind: DefKind, events: string[]): Note[] {
     if (f.offScreen) n.push({ tone: "ok", text: "Els bloquejos indirectes alliberen qui rep: que surti fregant l'espatlla de la bloquejadora i rebi a punt de tirar." });
     if (f.cuts) n.push({ tone: "ok", text: "Els talls a cistella fan mal a una individual que mira la pilota. Canvi de ritme abans de tallar." });
     if (f.minOutside < 3) n.push({ tone: "risc", text: "En algun moment hi ha menys de 3 jugadores per fora: les ajudes arriben fàcil. Obre una jugadora a la cantonada." });
+    if (f.handoff) n.push({ tone: "ok", text: "Mà a mà: la que rep surt fregant la que li dona i la seva defensora xoca. Si la defensora s'avança per robar-la, la que rep fa porta enrere cap a cistella." });
     n.push({ tone: "sol", text: "Si et neguen la passada, porta enrere (tall per l'esquena). Si la defensa ajuda molt, la passada bona és la de l'altre costat." });
   }
   if (kind === "canvis") {
@@ -225,9 +230,11 @@ function advice(steps: Step[], kind: DefKind, events: string[]): Note[] {
       n.push({ tone: "risc", text: "Si canvien a cada bloqueig, ningú queda lliure i la jugada es pot aturar." });
       n.push({ tone: "sol", text: "Ataca el desajust: si una pivot defensa la base, 1c1 de cara amb bot. Si una base defensa la pivot, passada ràpida al poste baix." });
       n.push({ tone: "sol", text: "Slip: quan la bloquejadora veu que canviaran, talla a cistella abans de fer el bloqueig." });
+      if (f.handoff) n.push({ tone: "sol", text: "Al mà a mà, si canvien, la que ha donat la pilota gira i talla a cistella (dóna i va): sovint queda sola o amb una defensora petita." });
     }
   }
   if (kind === "sota") {
+    if (f.handoff) n.push({ tone: "sol", text: "Si passen per sota del mà a mà, la que rep té tir de cara just darrere la companya: que estigui a punt per tirar." });
     if (f.directScreen) n.push({ tone: "sol", text: "Si passen per sota, la base té tir obert darrere el bloqueig. Si no és tiradora, que la pivot torni a bloquejar més amunt (re-bloqueig) per tenir més espai." });
     if (f.offScreen) n.push({ tone: "sol", text: "Si la defensora retalla per sota, la tiradora fa curl: gira cap a dins fregant la bloquejadora i rep a prop de cistella." });
     if (!f.screens) n.push({ tone: "info", text: "Sense bloquejos, passar per sota no canvia res: és com una individual normal." });
@@ -235,6 +242,7 @@ function advice(steps: Step[], kind: DefKind, events: string[]): Note[] {
   }
   if (kind === "z23") {
     if (f.screens) n.push({ tone: "risc", text: "Contra zona els bloquejos indirectes perden força: les defensores no persegueixen ningú." });
+    if (f.handoff) n.push({ tone: "sol", text: "Contra zona, el mà a mà serveix per moure la pilota d'un forat a l'altre: la que rep ataca l'espai entre dues defensores." });
     n.push(f.highPost
       ? { tone: "ok", text: "La jugada ocupa el poste alt, el gran forat de la 2-3. Des d'allà: tir de mitja, passada a la de sota o a la cantonada." }
       : { tone: "sol", text: "Ningú ocupa el poste alt: posa-hi la 4 o la 5. És el punt feble de la 2-3." });

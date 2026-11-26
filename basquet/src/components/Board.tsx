@@ -5,7 +5,7 @@ import { advance, nearest } from "@/lib/diagram";
 import type { Arrow, ArrowType, Diagram, Step, Token } from "@/lib/types";
 import { ArrowShape, Court } from "./Court";
 
-type Tool = "o" | "x" | "c" | "move" | "pass" | "dribble" | "screen" | "shot" | "ball" | "erase";
+type Tool = "o" | "x" | "c" | "move" | "pass" | "dribble" | "screen" | "handoff" | "shot" | "ball" | "erase";
 
 const TOOLS: { v: Tool; label: string; hint: string }[] = [
   { v: "o", label: "● Atac", hint: "Toca la pista per posar una atacant (1-5). Arrossega-la per moure-la." },
@@ -14,13 +14,14 @@ const TOOLS: { v: Tool; label: string; hint: string }[] = [
   { v: "pass", label: "⇢ Passada", hint: "Arrossega des de qui té la pilota fins a qui la rep." },
   { v: "dribble", label: "〰 Bot", hint: "Arrossega des de qui té la pilota fins on bota." },
   { v: "screen", label: "⊥ Bloqueig", hint: "Arrossega des de la bloquejadora fins on bloqueja." },
+  { v: "handoff", label: "‖ Mà a mà", hint: "Arrossega des de qui té la pilota fins a la companya: li dona la pilota en mà i li fa de bloqueig." },
   { v: "shot", label: "◎ Tir", hint: "Toca la jugadora que tira." },
   { v: "ball", label: "🏀 Pilota", hint: "Toca qui té la pilota." },
   { v: "c", label: "▲ Con", hint: "Toca la pista per posar un con." },
   { v: "erase", label: "Esborrar", hint: "Toca una jugadora, un con o una fletxa per treure-la." },
 ];
 
-const ARROWS: Tool[] = ["move", "pass", "dribble", "screen"];
+const ARROWS: Tool[] = ["move", "pass", "dribble", "screen", "handoff"];
 
 function clampPt(x: number, y: number) {
   return { x: Math.max(-4, Math.min(154, x)), y: Math.max(-6, Math.min(142, y)) };
@@ -130,12 +131,25 @@ export function Board({ value, onChange }: { value: Diagram; onChange: (d: Diagr
         setDraft(null);
         return;
       }
-      if (a.type === "pass") {
-        const target = nearest(step.tokens.filter((t) => t.id !== a.pid && t.t === "o"), x, y, 10);
+      if (a.type === "pass" || a.type === "handoff") {
+        const target = nearest(step.tokens.filter((t) => t.id !== a.pid && t.t === "o"), x, y, a.type === "handoff" ? 14 : 10);
         if (target) a = { ...a, x2: target.x, y2: target.y, to: target.id };
+        else if (a.type === "handoff") {
+          setDraft(null);
+          return;
+        }
       }
-      // una jugadora només té un desplaçament per pas (es substitueix)
-      const others = step.arrows.filter((o) => !(o.pid === a.pid && (o.type === a.type || (a.type !== "pass" && o.type !== "pass" && o.type !== "shot"))));
+      // una jugadora només té un desplaçament per pas (es substitueix); el mà a mà substitueix també la passada
+      const others = step.arrows.filter(
+        (o) =>
+          !(
+            o.pid === a.pid &&
+            (o.type === a.type ||
+              (a.type === "handoff" && o.type !== "shot") ||
+              (o.type === "handoff" && a.type !== "shot") ||
+              (a.type !== "pass" && o.type !== "pass" && o.type !== "shot"))
+          ),
+      );
       commit({ ...step, arrows: [...others, a] });
       setDraft(null);
     }

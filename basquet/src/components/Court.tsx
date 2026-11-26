@@ -47,10 +47,10 @@ function shorten(a: Arrow, start: number, end: number) {
 }
 
 export function ArrowShape({ a }: { a: Arrow }) {
-  const color = a.type === "pass" ? "#1d4ed8" : a.type === "shot" ? "#e8590c" : "#111827";
+  const color = a.type === "pass" ? "#1d4ed8" : a.type === "shot" ? "#e8590c" : a.type === "handoff" ? "#7c3aed" : "#111827";
   const s = shorten(a, 4.5, a.to || a.type === "shot" ? 4.5 : 0.5);
   if (s.len < 6) return null;
-  if (a.type === "dribble") {
+  if (a.type === "dribble" || a.type === "handoff") {
     // zig-zag
     const n = Math.max(3, Math.floor((s.len - 8) / 3.2));
     const px = -s.uy;
@@ -63,6 +63,20 @@ export function ArrowShape({ a }: { a: Arrow }) {
       d += ` L ${s.x1 + s.ux * t + px * off} ${s.y1 + s.uy * t + py * off}`;
     }
     d += ` L ${s.x2} ${s.y2}`;
+    if (a.type === "handoff") {
+      // mà a mà: bot fins a la companya i doble ratlla perpendicular al final
+      const qx = -s.uy * 3.2;
+      const qy = s.ux * 3.2;
+      const b1 = { x: s.x2 - s.ux * 0.6, y: s.y2 - s.uy * 0.6 };
+      const b2 = { x: s.x2 - s.ux * 2.4, y: s.y2 - s.uy * 2.4 };
+      return (
+        <g stroke={color} strokeWidth={1.1} fill="none" strokeLinecap="round">
+          <path d={d} strokeLinejoin="round" />
+          <line x1={b1.x - qx} y1={b1.y - qy} x2={b1.x + qx} y2={b1.y + qy} strokeWidth={1.4} />
+          <line x1={b2.x - qx} y1={b2.y - qy} x2={b2.x + qx} y2={b2.y + qy} strokeWidth={1.4} />
+        </g>
+      );
+    }
     return (
       <g>
         <path d={d} fill="none" stroke={color} strokeWidth={1.1} strokeLinejoin="round" />

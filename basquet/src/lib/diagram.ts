@@ -61,8 +61,16 @@ export function dia(...specs: StepSpec[]): Diagram {
 export function advance(step: Step): { tokens: Token[]; ball?: string } {
   let ball = step.ball;
   const tokens = step.tokens.map((t) => {
-    const mv = step.arrows.find((a) => a.pid === t.id && (a.type === "move" || a.type === "dribble" || a.type === "screen"));
+    const mv = step.arrows.find((a) => a.pid === t.id && (a.type === "move" || a.type === "dribble" || a.type === "screen" || a.type === "handoff"));
     if (!mv) return t;
+    if (mv.type === "handoff") {
+      // mà a mà: qui dona la pilota queda enganxada a la receptora, fent de bloqueig
+      const dx = mv.x2 - mv.x1;
+      const dy = mv.y2 - mv.y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const back = Math.min(6, len);
+      return { ...t, x: mv.x2 - (dx / len) * back, y: mv.y2 - (dy / len) * back };
+    }
     if (mv.type === "screen") {
       // qui bloqueja queda just abans del final de la fletxa
       const dx = mv.x2 - mv.x1;
@@ -72,7 +80,8 @@ export function advance(step: Step): { tokens: Token[]; ball?: string } {
     }
     return { ...t, x: mv.x2, y: mv.y2 };
   });
-  const pass = step.arrows.find((a) => a.type === "pass" && a.pid === ball);
+  const ho = step.arrows.find((a) => a.type === "handoff" && a.pid === ball && a.to);
+  const pass = ho ?? step.arrows.find((a) => a.type === "pass" && a.pid === ball);
   if (pass) {
     if (pass.to) ball = pass.to;
     else {

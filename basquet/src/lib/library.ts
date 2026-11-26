@@ -614,6 +614,32 @@ export const LIBRARY: LibEntry[] = [
 
   // ================= JUGADES =================
   {
+    id: "j-maama",
+    type: "jugada",
+    title: "Mà a mà a l'ala i dóna i va",
+    areas: ["lectura", "passada"],
+    summary: "La base bota cap a l'ala i li dona la pilota en mà: la seva defensora xoca amb la base. Molt fàcil d'entendre a cadet i difícil de defensar.",
+    players: "5",
+    steps: [
+      "Base a dalt amb pilota, 2 a l'ala dreta, 3 a l'ala esquerra, 4 i 5 a baix.",
+      "La base bota cap a la 2 i li dona la pilota en mà; la 2 surt fregant-la cap al mig.",
+      "La 2 ataca cistella o tira. Si la defensa canvia, la base gira i talla a cistella (dóna i va).",
+    ],
+    keys: ["Espatlla amb espatlla en el moment de donar", "Qui rep no surt abans d'hora", "Si la defensora s'avança, porta enrere"],
+    diagram: dia({
+      o: { 1: P.top, 2: P.wingR, 3: P.wingL, 4: P.blockL, 5: P.blockR },
+      ball: "1",
+      a: [["handoff", "1", "2"]],
+      note: "1 bota i dona en mà a 2",
+    }, {
+      a: [["dribble", "2", [92, 60]], ["move", "1", [100, 30]], ["move", "5", P.cornerR]],
+      note: "2 ataca pel mig, 1 talla (dóna i va), 5 obre",
+    }, {
+      a: [["pass", "2", "1"], ["shot", "1"]],
+      note: "Si ajuden sobre 2, passada a 1 sota cistella",
+    }),
+  },
+  {
     id: "j-banya",
     type: "jugada",
     title: "Banya: bloqueig directe des del colze",
