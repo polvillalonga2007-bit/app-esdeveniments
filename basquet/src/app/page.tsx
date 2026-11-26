@@ -139,7 +139,7 @@ export default function Inici() {
       <div className="mt-6 grid grid-cols-3 gap-2 text-center text-sm font-semibold">
         <Link href="/informe" className="rounded-2xl border border-line bg-white py-3">+ Informe</Link>
         <Link href="/partit" className="rounded-2xl border border-line bg-white py-3">+ Partit</Link>
-        <Link href="/biblioteca/editar" className="rounded-2xl border border-line bg-white py-3">+ Jugada</Link>
+        <Link href="/pissarra" className="rounded-2xl border border-line bg-white py-3">Pissarra</Link>
       </div>
     </>
   );

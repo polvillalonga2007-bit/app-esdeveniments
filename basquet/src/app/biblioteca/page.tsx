@@ -28,7 +28,7 @@ export default function Biblioteca() {
 
   return (
     <>
-      <PageHead title="Biblioteca" sub={`${library.length} exercicis, sistemes i jugades`} action={<Link href="/biblioteca/editar" className={smallButton}>+ Nova</Link>} />
+      <PageHead title="Biblioteca" sub={`${library.length} exercicis, sistemes i jugades`} action={<span className="flex gap-2"><Link href="/pissarra" className={smallButton}>Pissarra</Link><Link href="/biblioteca/editar" className={smallButton}>+ Nova</Link></span>} />
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cerca…" className={`${inputClass} mb-3`} />
       <Chips<F>
         value={f}
