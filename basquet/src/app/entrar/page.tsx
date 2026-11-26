@@ -39,7 +39,7 @@ export default function Entrar() {
     <main className="px-5 pb-10 pt-10">
       <Logo />
       <h1 className="mt-8 font-display text-[34px] font-bold leading-none tracking-tight">
-        {mode === "login" ? "Entra a la teva banqueta" : "Crea el teu compte"}
+        {mode === "login" ? "Entra a Clutch" : "Crea el teu compte"}
       </h1>
       <p className="mt-2 text-muted">Plantilla, informes, partits, entrenaments i jugades del teu equip. Tot privat: només ho veus tu.</p>
       <form onSubmit={submit} className="mt-7 flex flex-col gap-4">

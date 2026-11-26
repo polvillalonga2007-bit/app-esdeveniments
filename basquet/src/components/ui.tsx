@@ -115,7 +115,7 @@ export function Logo() {
           <path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8" />
         </svg>
       </span>
-      Banqueta
+      Clutch
     </span>
   );
 }

@@ -8,9 +8,9 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const barlow = Barlow_Condensed({ variable: "--font-barlow", subsets: ["latin"], weight: ["600", "700"] });
 
 export const metadata: Metadata = {
-  title: "Banqueta · El teu equip de bàsquet",
+  title: "Clutch · El teu equip de bàsquet",
   description: "Plantilla, informes, partits, entrenaments i jugades del teu equip.",
-  appleWebApp: { capable: true, title: "Banqueta", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Clutch", statusBarStyle: "default" },
   robots: { index: false, follow: false },
 };
 

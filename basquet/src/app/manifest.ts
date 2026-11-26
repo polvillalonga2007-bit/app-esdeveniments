@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 // Fa que l'app es pugui afegir a la pantalla d'inici del mòbil amb la seva icona i a pantalla completa.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Banqueta",
-    short_name: "Banqueta",
+    name: "Clutch",
+    short_name: "Clutch",
     start_url: "/",
     display: "standalone",
     background_color: "#f6f4ef",

@@ -97,10 +97,11 @@ export function ArrowShape({ a }: { a: Arrow }) {
   );
 }
 
-export function TokenShape({ t, hasBall, selected }: { t: Token; hasBall?: boolean; selected?: boolean }) {
+export function TokenShape({ t, hasBall, selected, open }: { t: Token; hasBall?: boolean; selected?: boolean; open?: boolean }) {
   return (
     <g style={{ transform: `translate(${t.x}px, ${t.y}px)`, transition: "transform 650ms cubic-bezier(.4,0,.2,1)" }}>
       {selected && <circle r={7} fill="none" stroke="#f59e0b" strokeWidth={1.2} />}
+      {open && <circle r={8} fill="#16a34a" fillOpacity={0.18} stroke="#16a34a" strokeWidth={1.3} strokeDasharray="2 1.4" />}
       {t.t === "o" && (
         <>
           <circle r={4.6} fill="#be123c" stroke="#fff" strokeWidth={0.8} />
@@ -157,7 +158,7 @@ export function Court({
     >
       <CourtLines />
       {step?.arrows.map((a, i) => <ArrowShape key={i} a={a} />)}
-      {step?.tokens.map((t) => <TokenShape key={t.id} t={t} hasBall={step.ball === t.id} selected={selected === t.id} />)}
+      {step?.tokens.map((t) => <TokenShape key={t.id} t={t} hasBall={step.ball === t.id} selected={selected === t.id} open={step.hl === t.id} />)}
       {children}
     </svg>
   );

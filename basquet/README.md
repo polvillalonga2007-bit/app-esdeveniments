@@ -1,4 +1,4 @@
-# Banqueta
+# Clutch (abans Banqueta)
 
 App personal per planificar un equip de bàsquet: plantilla, informes per jugadora, partits amb estadístiques,
 entrenaments amb llista, biblioteca d'exercicis/sistemes/jugades amb pissarra, i anàlisi "Què treballo?".

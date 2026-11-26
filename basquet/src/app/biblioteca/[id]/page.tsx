@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Empty, PageHead, Pill, SectionTitle, dangerLink, secondaryButton } from "@/components/ui";
 import { DiagramPlayer } from "@/components/DiagramPlayer";
+import { DefenseLab } from "@/components/DefenseLab";
 import { useStore, useTeam } from "@/lib/store";
 import { LIB_LABEL } from "@/lib/library";
 import { areaLabel } from "@/lib/analysis";
@@ -64,6 +65,12 @@ export default function Entrada() {
           <ul className="flex flex-col gap-1.5 text-[15px]">
             {e.variants.map((s, i) => <li key={i}>• {s}</li>)}
           </ul>
+        </>
+      )}
+      {e.type !== "exercici" && e.diagram && e.diagram.steps.some((s) => s.tokens.filter((t) => t.t === "o").length >= 3) && (
+        <>
+          <SectionTitle>Contra defenses</SectionTitle>
+          <DefenseLab diagram={e.diagram} />
         </>
       )}
       <div className="mt-8 flex flex-col gap-3">
