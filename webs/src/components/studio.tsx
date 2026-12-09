@@ -144,27 +144,214 @@ function ProjectCard({ pr, i, total }: { pr: Project; i: number; total: number }
 export function Projects({ items, title, kicker }: { items: Project[]; title: string; kicker: string }) {
   const track = useRef<HTMLDivElement>(null);
   const [dist, setDist] = useState(0);
+  const [view, setView] = useState<"track" | "index">("track");
   const ref = useScrollVar<HTMLElement>("through");
   useEffect(() => {
     const m = () => { if (track.current) setDist(window.innerWidth > 760 ? Math.max(0, track.current.scrollWidth - window.innerWidth) : 0); };
     m();
     window.addEventListener("resize", m);
     return () => window.removeEventListener("resize", m);
-  }, []);
+  }, [view]);
+  const pinned = view === "track" && dist > 0;
   return (
-    <section ref={ref} id="projectes" className="sprojects" style={{ ["--dist" as string]: `${dist}px`, height: dist ? `calc(100vh + ${dist}px)` : undefined }} aria-label={title}>
+    <section ref={ref} id="projectes" className={`sprojects sprojects--${view}`} style={{ ["--dist" as string]: `${dist}px`, height: pinned ? `calc(100vh + ${dist}px)` : undefined }} aria-label={title}>
       <div className="sprojects__sticky">
         <div className="wrap sprojects__head">
           <div>
             <p className="eyebrow mono">{kicker}</p>
             <h2 className="display h2">{title}</h2>
           </div>
-          <p className="mono sprojects__count" aria-hidden><span className="sprojects__bar"><i /></span>{two(items.length)} obres</p>
+          <div className="sprojects__tools">
+            <div className="sprojects__switch mono" role="group" aria-label="Com vols veure els projectes">
+              <button type="button" aria-pressed={view === "track"} onClick={() => setView("track")}>Galeria</button>
+              <button type="button" aria-pressed={view === "index"} onClick={() => setView("index")}>Índex</button>
+            </div>
+            {view === "track" ? <p className="mono sprojects__count" aria-hidden><span className="sprojects__bar"><i /></span>{two(items.length)} obres</p> : null}
+          </div>
         </div>
-        <div ref={track} className="sprojects__track">
-          {items.map((pr, i) => <ProjectCard key={pr.name} pr={pr} i={i} total={items.length} />)}
+        {view === "track" ? (
+          <div ref={track} className="sprojects__track">
+            {items.map((pr, i) => <ProjectCard key={pr.name} pr={pr} i={i} total={items.length} />)}
+          </div>
+        ) : <ProjectIndex items={items} />}
+      </div>
+    </section>
+  );
+}
+
+/** Índex de projectes: taula amb filtres i una foto que segueix el punter */
+function ProjectIndex({ items }: { items: Project[] }) {
+  const kinds = ["Tots", ...Array.from(new Set(items.map((p) => p.kind.split(" · ")[0])))];
+  const [k, setK] = useState("Tots");
+  const [on, setOn] = useState(-1);
+  const box = useRef<HTMLDivElement>(null);
+  const shown = items.filter((p) => k === "Tots" || p.kind.startsWith(k));
+  const move = (e: React.PointerEvent) => {
+    const el = box.current;
+    if (!el) return;
+    const r = el.parentElement!.getBoundingClientRect();
+    el.style.transform = `translate3d(${e.clientX - r.left + 24}px, ${e.clientY - r.top}px, 0) translateY(-50%)`;
+  };
+  return (
+    <div className="wrap sindex" onPointerMove={move} onPointerLeave={() => setOn(-1)}>
+      <div className="sindex__filters mono" role="group" aria-label="Filtra per tipus">
+        {kinds.map((x) => (
+          <button key={x} type="button" aria-pressed={x === k} onClick={() => setK(x)}>
+            {x} <sup>{x === "Tots" ? items.length : items.filter((p) => p.kind.startsWith(x)).length}</sup>
+          </button>
+        ))}
+      </div>
+      <ol className="sindex__list">
+        <li className="sindex__row sindex__row--head mono" aria-hidden><span>#</span><span>Projecte</span><span>Lloc</span><span>Tipus</span><span>Any</span><span>Xifra</span></li>
+        {shown.map((p) => {
+          const i = items.indexOf(p);
+          return (
+            <li key={p.name} className={`sindex__row ${on === i ? "is-on" : ""}`} onPointerEnter={() => setOn(i)}>
+              <span className="mono">{two(i + 1)}</span>
+              <span className="display sindex__name">{p.name}</span>
+              <span className="muted">{p.place}</span>
+              <span className="muted">{p.kind}</span>
+              <span className="mono">{p.year}</span>
+              <span className="display sindex__metric">{p.metric}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <div ref={box} className={`sindex__float ${on >= 0 ? "is-on" : ""}`} aria-hidden>
+        {items.map((p, i) => <Img key={p.photo.src} photo={p.photo} sizes="420px" className={i === on ? "is-on" : ""} />)}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Comparador: arrossega per passar del plànol a l'obra acabada */
+export function Compare({ photo, before, after, title, kicker }: { photo: Photo; before: string; after: string; title: string; kicker: string }) {
+  const [x, setX] = useState(50);
+  const box = useRef<HTMLDivElement>(null);
+  const drag = useRef(false);
+  const set = (clientX: number) => {
+    const r = box.current?.getBoundingClientRect();
+    if (r) setX(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)));
+  };
+  useEffect(() => {
+    // Una passada suau en entrar a la vista, per ensenyar que es pot arrossegar
+    const el = box.current;
+    if (!el || reduced()) return;
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const step = (t: number) => {
+        if (drag.current) return;
+        const k = Math.min(1, (t - t0) / 2200);
+        setX(50 + Math.sin(k * Math.PI * 2) * 28 * (1 - k));
+        if (k < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }, { threshold: 0.6 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <section className="section scompare" aria-label={title}>
+      <div className="wrap">
+        <div className="section__head rv">
+          <p className="eyebrow mono">{kicker}</p>
+          <h2 className="display h2">{title}</h2>
+        </div>
+        <div ref={box} className="scompare__box" style={{ ["--x" as string]: `${x}%` }}
+          onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); set(e.clientX); }}
+          onPointerMove={(e) => { if (drag.current) set(e.clientX); }}
+          onPointerUp={() => { drag.current = false; }}>
+          <div className="scompare__after"><Img photo={photo} sizes="(min-width: 1240px) 1240px, 100vw" /></div>
+          <div className="scompare__before" aria-hidden>
+            <Img photo={photo} sizes="(min-width: 1240px) 1240px, 100vw" />
+            <div className="scompare__grid" />
+          </div>
+          <span className="scompare__tag scompare__tag--l mono">{before}</span>
+          <span className="scompare__tag scompare__tag--r mono">{after}</span>
+          <div className="scompare__handle"><span aria-hidden>◂ ▸</span></div>
+          <input className="scompare__range" type="range" min={0} max={100} value={Math.round(x)} onChange={(e) => setX(Number(e.target.value))} aria-label={`${before} o ${after}`} />
         </div>
       </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Pantalla de càrrega: comptador i cortina, només la primera visita de la sessió */
+export function Loader({ name, verb }: { name: string; verb: string }) {
+  const [n, setN] = useState(0);
+  const [state, setState] = useState<"on" | "out" | "off">("on");
+  useEffect(() => {
+    if (reduced() || sessionStorage.getItem("vora-loader")) { setState("off"); return; }
+    sessionStorage.setItem("vora-loader", "1");
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 1500);
+      setN(Math.round((1 - Math.pow(1 - k, 3)) * 100));
+      if (k < 1) raf = requestAnimationFrame(step);
+      else { setState("out"); setTimeout(() => setState("off"), 900); }
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  if (state === "off") return null;
+  return (
+    <div className={`sloader ${state === "out" ? "is-out" : ""}`} aria-hidden>
+      <div className="sloader__lines"><i /><i /><i /><i /></div>
+      <p className="display sloader__name">{name}</p>
+      <p className="mono sloader__n"><span>{verb}</span>{String(n).padStart(3, "0")}%</p>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Cursor propi a l'ordinador: un punt que creix i diu "Veure" sobre els projectes */
+export function Cursor() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches || reduced()) return;
+    const el = ref.current!;
+    let x = -100, y = -100, cx = x, cy = y, raf = 0;
+    const move = (e: PointerEvent) => {
+      x = e.clientX; y = e.clientY;
+      const t = e.target as HTMLElement;
+      el.classList.toggle("is-big", !!t.closest(".sproj, .sindex__row"));
+      el.classList.toggle("is-link", !!t.closest("a, button, label, input, select, textarea"));
+      el.classList.add("is-on");
+    };
+    const tick = () => { cx += (x - cx) * 0.22; cy += (y - cy) * 0.22; el.style.transform = `translate3d(${cx}px, ${cy}px, 0)`; raf = requestAnimationFrame(tick); };
+    window.addEventListener("pointermove", move, { passive: true });
+    raf = requestAnimationFrame(tick);
+    return () => { window.removeEventListener("pointermove", move); cancelAnimationFrame(raf); };
+  }, []);
+  return <div ref={ref} className="scursor" aria-hidden><span className="mono">Veure</span></div>;
+}
+
+/* ------------------------------------------------------------------ */
+/* Peu amb el nom gegant que apareix lletra a lletra */
+export function BigName({ name, phone, email }: { name: string; phone: string; email?: string }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add("is-in"); io.disconnect(); } }, { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <section ref={ref} className="sbig" aria-label="Contacte">
+      <div className="wrap sbig__top">
+        <a className="display sbig__cta link" href="#encarrec">Parlem del teu projecte →</a>
+        <p className="mono sbig__contact"><a className="link" href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a>{email ? <> · <a className="link" href={`mailto:${email}`}>{email}</a></> : null}</p>
+      </div>
+      <p className="display sbig__name" aria-hidden style={{ ["--len" as string]: name.length }}>
+        {name.split("").map((c, i) => <span key={i} style={{ ["--i" as string]: i, ["--n" as string]: name.length }}>{c === " " ? "\u00a0" : c}</span>)}
+      </p>
     </section>
   );
 }

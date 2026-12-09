@@ -75,6 +75,8 @@ export type Studio = {
   projects: Project[];
   disciplines: { name: string; text: string; tags: string[]; photo: Photo }[];
   process: { title: string; text: string }[];
+  /** Comparador: la mateixa foto en "plànol" i acabada */
+  compare: { photo: Photo; title: string; before: string; after: string };
   /** Opcions del formulari d'encàrrec */
   brief: { types: string[]; budgets: string[] };
   certifications?: string[];

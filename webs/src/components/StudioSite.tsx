@@ -3,22 +3,22 @@ import { themeStyle } from "@/lib/themes";
 import { Faq, Footer, MobileBar, Notice, Reviews, Team, Visit } from "./Site";
 import { Header, Reveals } from "./motion";
 import { Counters, Progress } from "./rural";
-import { Brief, Clients, Disciplines, Process, Projects, Reel, StudioHero } from "./studio";
+import { BigName, Brief, Clients, Compare, Cursor, Disciplines, Loader, Process, Projects, Reel, StudioHero } from "./studio";
 
 const heroKinds = ["plan", "monolith", "cinema"] as const;
 
 const copy = {
   arquitectura: {
     clients: "Hi han confiat", projects: "Obres que ja es poden visitar", disc: "Del primer esbós a la llicència i la direcció d'obra",
-    process: "Quatre fases, un sol interlocutor", brief: "Explica'ns què vols construir",
+    process: "Quatre fases, un sol interlocutor", compare: "Del plànol a l'obra", brief: "Explica'ns què vols construir",
   },
   constructora: {
     clients: "Treballem amb", projects: "Obra feta, a temps i dins del pressupost", disc: "Tot el que fem amb equip propi",
-    process: "Una obra ordenada, de la primera visita a les claus", brief: "Demana'ns un pressupost tancat",
+    process: "Una obra ordenada, de la primera visita a les claus", compare: "Projecte i obra", brief: "Demana'ns un pressupost tancat",
   },
   enginyeria: {
     clients: "Indústries que hi confien", projects: "Projectes que ja funcionen", disc: "Enginyeria que es pot fabricar",
-    process: "De la idea al prototip que funciona", brief: "Explica'ns el repte tècnic",
+    process: "De la idea al prototip que funciona", compare: "Model i realitat", brief: "Explica'ns el repte tècnic",
   },
 } as const;
 
@@ -45,6 +45,8 @@ export default function StudioSite({ b, v, base }: { b: Business; v: Variant; ba
   return (
     <div className={`site site--projectes studio--${kind} field--${s.field}`} style={themeStyle("projectes", v)} data-sector="projectes">
       <a href="#projectes" className="skip">Salta al contingut</a>
+      <Loader name={b.name} verb={s.verb} />
+      <Cursor />
       <Progress />
       {b.demo ? <div className="ribbon">Demo de Vora Digital · no és una web real</div> : null}
       <Header name={b.name} phone={b.phone} light={kind === "cinema"} cta={{ href: "#encarrec", label: "Pressupost" }}
@@ -65,6 +67,7 @@ export default function StudioSite({ b, v, base }: { b: Business; v: Variant; ba
         </section>
         {order}
         <Reel s={s} poster={b.photos.gallery[0] ?? b.photos.hero} />
+        <Compare photo={s.compare.photo} before={s.compare.before} after={s.compare.after} title={s.compare.title} kicker={c.compare} />
         <Process steps={s.process} title={c.process} />
         <Team b={b} />
         <Reviews b={b} />
@@ -85,6 +88,7 @@ export default function StudioSite({ b, v, base }: { b: Business; v: Variant; ba
         </section>
         <Faq b={b} />
         <Visit b={b} />
+        <BigName name={b.name} phone={b.phone} email={b.email} />
       </main>
       <Reveals />
       <Footer b={b} base={base} />
