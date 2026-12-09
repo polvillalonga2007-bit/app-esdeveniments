@@ -1,6 +1,7 @@
 import type { Business, Variant } from "@/lib/types";
 import { themeStyle } from "@/lib/themes";
 import { groupedHours } from "@/lib/hours";
+import StudioSite from "./StudioSite";
 import RuralSite from "./RuralSite";
 import { ContactForm, Header, HeroMedia, HorizontalGallery, Img, OpenNow, PinnedChapters, Reveals, WordHighlight } from "./motion";
 
@@ -10,6 +11,7 @@ const heroBySector: Record<Business["sector"], HeroKind[]> = {
   bellesa: ["editorial", "mosaic", "overlay"],
   restauracio: ["overlay", "split", "frame"],
   rural: ["overlay", "split", "frame"],
+  projectes: ["overlay", "split", "frame"],
 };
 
 export const tel = (p: string) => `tel:${p.replace(/\s/g, "")}`;
@@ -18,6 +20,7 @@ export const maps = (b: Business) => `https://www.google.com/maps/search/?api=1&
 
 export const mainAction = (b: Business) =>
   b.sector === "rural" ? { label: "Reserva", href: "#reserva" }
+  : b.sector === "projectes" ? { label: "Pressupost", href: "#encarrec" }
   : b.sector === "restauracio" ? { label: "Reserva taula", href: b.whatsapp ? wa(b.whatsapp, b.name) : tel(b.phone) }
   : { label: "Demana hora", href: b.whatsapp ? wa(b.whatsapp, b.name) : tel(b.phone) };
 
@@ -234,14 +237,14 @@ export function Marquee({ b }: { b: Business }) {
   );
 }
 
-function Team({ b }: { b: Business }) {
+export function Team({ b }: { b: Business }) {
   if (!b.team?.length) return null;
   return (
     <section className="section team">
       <div className="wrap">
         <div className="section__head rv">
           <p className="eyebrow">L&apos;equip</p>
-          <h2 className="display h2">{b.sector === "restauracio" ? "Qui hi ha darrere el foc" : "Les persones que t'atendran"}</h2>
+          <h2 className="display h2">{b.sector === "restauracio" ? "Qui hi ha darrere el foc" : b.sector === "projectes" ? "Qui signa cada projecte" : "Les persones que t'atendran"}</h2>
         </div>
         <ul className={`team__grid team__grid--${b.team.length}`}>
           {b.team.map((t) => (
@@ -359,7 +362,7 @@ function Contact({ b }: { b: Business }) {
   );
 }
 
-function Visit({ b }: { b: Business }) {
+export function Visit({ b }: { b: Business }) {
   const a = mainAction(b);
   return (
     <section id="visita" className="section visit">
@@ -425,6 +428,7 @@ export function MobileBar({ b }: { b: Business }) {
 
 export default function Site({ b, v, base }: { b: Business; v: Variant; base: string }) {
   if (b.sector === "rural") return <RuralSite b={b} v={v} base={base} />;
+  if (b.sector === "projectes") return <StudioSite b={b} v={v} base={base} />;
   const kind = heroBySector[b.sector][v.layout];
   const swap = v.layout === 1;
   let body: React.ReactNode;

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./rural.css";
+@import "./studio.css";
 
 :root { --ease: cubic-bezier(.22, 1, .36, 1); --spring: cubic-bezier(.34, 1.4, .64, 1); }
 html { scroll-behavior: smooth; }
