@@ -65,7 +65,7 @@ function preparar(e: Entrada): Crida {
       args: {
         input_image: handle_file(e.imatge!),
         prompt: e.prompt,
-        steps: alta ? 8 : 4,
+        steps: alta ? 6 : 4,
         negative_prompt: e.negatiu,
         duration_seconds: e.durada,
         guidance_scale: 1,
@@ -110,8 +110,13 @@ export function traduirError(raw: unknown): string {
     raw instanceof Error ? raw.message : typeof raw === "object" ? JSON.stringify(raw) : raw,
   );
   const l = t.toLowerCase();
-  if (l.includes("quota") || l.includes("gpu task") || l.includes("exceeded"))
-    return "Has esgotat els minuts de GPU gratuïts d'avui a Hugging Face. Es tornen a omplir 24 hores després del primer ús. Prova-ho més tard o amb qualitat Ràpida i menys segons.";
+  if (l.includes("quota") || l.includes("gpu task") || l.includes("exceeded")) {
+    const m = t.match(/try again in (\d+):(\d+):(\d+)/i);
+    const quan = m && (+m[1] || +m[2])
+      ? ` Podràs tornar-ho a provar d'aquí a ${+m[1] ? `${+m[1]} h ` : ""}${+m[2]} min.`
+      : "";
+    return "Ara no queden prou minuts de GPU gratuïts a Hugging Face (cada vídeo en reserva uns 2 minuts)." + quan + (quan ? "" : " Es tornen a omplir 24 hores després del primer ús.");
+  }
   if (l.includes("sleeping") || l.includes("building") || l.includes("starting"))
     return "El servei s'està engegant (estava adormit). Torna-ho a provar d'aquí a un o dos minuts.";
   if (l.includes("queue is full") || l.includes("too many"))

@@ -55,8 +55,8 @@ export const MODELS: ModelInfo[] = [
     formats: ["9:16", "16:9", "1:1"],
     durades: [2, 3, 5],
     qualitats: [
-      { id: "rapida", nom: "Ràpida", detall: "4 passos" },
-      { id: "alta", nom: "Alta", detall: "8 passos, triga més" },
+      { id: "rapida", nom: "Ràpida", detall: "4 passos, gasta menys minuts" },
+      { id: "alta", nom: "Alta", detall: "6 passos, triga més" },
     ],
     temps: "40–120 s",
   },

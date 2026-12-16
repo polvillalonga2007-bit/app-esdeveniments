@@ -21,14 +21,24 @@ type Event =
 
 const MAX_COSTAT = 1280;
 
-/** Redueix la imatge al navegador abans d'enviar-la (més ràpid i sota el límit de mida). */
-async function prepararImatge(f: File): Promise<Blob> {
+const PROPORCIO: Record<Format, number> = { "9:16": 9 / 16, "16:9": 16 / 9, "1:1": 1 };
+
+/**
+ * Retalla la imatge (pel centre) al format triat i la redueix, al navegador,
+ * abans d'enviar-la. Així el vídeo surt amb el format escollit.
+ */
+async function prepararImatge(f: File, format: Format): Promise<Blob> {
   const bmp = await createImageBitmap(f);
-  const escala = Math.min(1, MAX_COSTAT / Math.max(bmp.width, bmp.height));
+  const objectiu = PROPORCIO[format];
+  let sw = bmp.width, sh = bmp.height;
+  if (sw / sh > objectiu) sw = Math.round(sh * objectiu);
+  else sh = Math.round(sw / objectiu);
+  const sx = Math.round((bmp.width - sw) / 2), sy = Math.round((bmp.height - sh) / 2);
+  const escala = Math.min(1, MAX_COSTAT / Math.max(sw, sh));
   const c = document.createElement("canvas");
-  c.width = Math.round(bmp.width * escala);
-  c.height = Math.round(bmp.height * escala);
-  c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+  c.width = Math.round(sw * escala);
+  c.height = Math.round(sh * escala);
+  c.getContext("2d")!.drawImage(bmp, sx, sy, sw, sh, 0, 0, c.width, c.height);
   return new Promise((res, rej) =>
     c.toBlob((b) => (b ? res(b) : rej(new Error("No s'ha pogut llegir la imatge"))), "image/jpeg", 0.9),
   );
@@ -103,7 +113,7 @@ export default function Studio({ configurat }: { configurat: boolean }) {
       fd.set("format", format);
       fd.set("durada", String(durada));
       fd.set("qualitat", qualitat);
-      if (imatge && model.imatge) fd.set("imatge", await prepararImatge(imatge), "imatge.jpg");
+      if (imatge && model.imatge) fd.set("imatge", await prepararImatge(imatge, format), "imatge.jpg");
 
       const r = await fetch("/api/generar", { method: "POST", body: fd });
       if (!r.ok || !r.body) {
@@ -279,7 +289,7 @@ export default function Studio({ configurat }: { configurat: boolean }) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={previewImatge} alt="Imatge que s'animarà" />
                   <div>
-                    <p className="ajuda">La imatge només és al teu navegador. No s&apos;enviarà fins que premis Generar.</p>
+                    <p className="ajuda">La imatge només és al teu navegador. No s&apos;enviarà fins que premis Generar. Es retallarà pel centre al format triat.</p>
                     <button type="button" className="enllac" onClick={() => { setImatge(null); if (fileRef.current) fileRef.current.value = ""; }}>Treure la imatge</button>
                   </div>
                 </div>
@@ -336,7 +346,7 @@ export default function Studio({ configurat }: { configurat: boolean }) {
               <a href={`https://huggingface.co/spaces/${model.space}`} target="_blank" rel="noreferrer">{model.space}</a>).
               Abans d&apos;això no s&apos;envia res.
             </p>
-            <p><strong>Cost:</strong> gratuït. Gasta minuts de GPU del teu compte gratuït (uns 5 minuts al dia). Temps aproximat: {model.temps}.</p>
+            <p><strong>Cost:</strong> gratuït. Gasta minuts de GPU del teu compte gratuït de Hugging Face (uns 5 minuts al dia; cada vídeo en reserva uns 2). Temps aproximat: {model.temps}.</p>
           </div>
 
           <button className="boto boto--primari boto--gran" onClick={generarVideo} disabled={!!falta || ocupat}>
